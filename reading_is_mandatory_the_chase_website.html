@@ -1,0 +1,1825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>READING IS MANDATORY: The Chase</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@600;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* Custom Arcade Typography & Styling */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b0d17;
+            color: #ffffff;
+            overflow-x: hidden;
+            overflow-y: auto;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        /* ... existing code ... -->
+        #gameContainer {
+            position: relative;
+            width: 100%;
+            max-width: 1100px;
+            aspect-ratio: 16 / 9;
+            max-height: 75vh;
+            touch-action: none;
+        }
+        .font-arcade {
+            font-family: 'Bangers', cursive;
+            letter-spacing: 0.08em;
+        }
+        /* Neon glow effects for UI */
+        .neon-text-blue {
+            text-shadow: 0 0 10px #38bdf8, 0 0 20px #0284c7, 0 0 30px #0369a1;
+        }
+        .neon-text-pink {
+            text-shadow: 0 0 10px #f472b6, 0 0 20px #db2777;
+        }
+        .neon-text-purple {
+            text-shadow: 0 0 12px #c084fc, 0 0 24px #9333ea, 0 0 36px #6b21a8;
+        }
+        .neon-box {
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.5), inset 0 0 10px rgba(56, 189, 248, 0.3);
+        }
+        .vibranium-btn {
+            transition: all 0.15s ease;
+            box-shadow: 0 6px 0 #4c1d95, 0 10px 25px rgba(168, 85, 247, 0.5);
+        }
+        .vibranium-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #4c1d95, 0 4px 12px rgba(168, 85, 247, 0.5);
+        }
+        /* Canvas wrapper for responsive scaling */
+        #gameContainer {
+            position: relative;
+            width: 100%;
+            max-width: 1100px;
+            aspect-ratio: 16 / 9;
+            max-height: 75vh;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border-radius: 1rem;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.8), 0 0 25px rgba(56, 189, 248, 0.3);
+        }
+        /* Bubble button effects */
+        .arcade-btn {
+            transition: all 0.15s ease;
+            box-shadow: 0 6px 0 #1e3a8a, 0 10px 20px rgba(0,0,0,0.4);
+        }
+        .arcade-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #1e3a8a, 0 4px 10px rgba(0,0,0,0.4);
+        }
+        .arcade-btn-red {
+            transition: all 0.15s ease;
+            box-shadow: 0 6px 0 #991b1b, 0 10px 20px rgba(0,0,0,0.4);
+        }
+        .arcade-btn-red:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #991b1b, 0 4px 10px rgba(0,0,0,0.4);
+        }
+        @keyframes pulse-fast {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .animate-pulse-fast {
+            animation: pulse-fast 1.2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen w-full flex flex-col items-center bg-gradient-to-b from-slate-950 via-indigo-950 to-slate-900">
+
+    <!-- Website Navigation Bar -->
+    <nav class="w-full sticky top-0 z-40 bg-slate-950/85 backdrop-blur-md border-b border-slate-800/80">
+        <div class="max-w-[1100px] mx-auto px-4 py-3 flex items-center justify-between gap-4">
+            <a href="#play" class="flex items-center gap-2">
+                <span class="text-2xl">📘</span>
+                <span class="font-arcade text-xl sm:text-2xl text-white tracking-wider neon-text-blue">READING IS MANDATORY</span>
+            </a>
+            <div class="hidden sm:flex items-center gap-5 text-sm font-bold text-slate-300">
+                <a href="#play" class="hover:text-sky-400 transition">Play</a>
+                <a href="#how-to-play" class="hover:text-sky-400 transition">How to Play</a>
+                <a href="#lore" class="hover:text-purple-400 transition">The Lore</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Playable Game Section -->
+    <main id="play" class="w-full flex flex-col items-center justify-center px-2 sm:px-4 pt-5 pb-8">
+
+    <!-- Top Header & HUD -->
+    <div class="w-full max-w-[1100px] flex flex-wrap items-center justify-between gap-2 mb-2 px-1">
+        <div class="flex items-center gap-3">
+            <div class="bg-sky-500/20 border-2 border-sky-400 rounded-xl px-3 py-1 neon-box">
+                <span class="text-xs sm:text-sm font-bold text-sky-300 uppercase tracking-wider">Distance</span>
+                <div id="scoreDisplay" class="font-arcade text-2xl sm:text-3xl text-white leading-none">0m</div>
+            </div>
+            <div class="bg-fuchsia-500/20 border-2 border-fuchsia-400 rounded-xl px-3 py-1">
+                <span class="text-xs sm:text-sm font-bold text-fuchsia-300 uppercase tracking-wider">Best</span>
+                <div id="highScoreDisplay" class="font-arcade text-2xl sm:text-3xl text-white leading-none">0m</div>
+            </div>
+            <!-- Stumble / Distance from Myron Meter -->
+            <div class="hidden sm:flex flex-col bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-1.5">
+                <span class="text-[10px] font-bold text-amber-400 uppercase tracking-wider mb-1">Lead on Myron</span>
+                <div class="w-28 h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-600">
+                    <div id="leadBar" class="h-full bg-gradient-to-r from-red-500 via-yellow-400 to-emerald-400 transition-all duration-200" style="width: 100%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Power-ups & Audio Toggle -->
+        <div class="flex items-center gap-2">
+            <div id="powerupIndicator" class="hidden items-center gap-1.5 bg-amber-400/20 border-2 border-amber-400 rounded-xl px-3 py-1.5 animate-pulse">
+                <span id="powerupIcon" class="text-lg">👟</span>
+                <span id="powerupText" class="text-xs font-extrabold text-amber-300 uppercase">DOUBLE JUMP</span>
+            </div>
+            <label for="bgmUpload" class="bg-purple-700 hover:bg-purple-600 border-2 border-purple-400 rounded-xl px-2.5 py-2 text-xs sm:text-sm font-bold text-white transition cursor-pointer flex items-center gap-1" title="Upload your own MP3 theme song">
+                🎵 <span class="hidden sm:inline">Upload MP3</span>
+                <input id="bgmUpload" type="file" accept="audio/*" class="hidden">
+            </label>
+            <button id="muteBtn" class="bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 rounded-xl p-2.5 text-lg transition cursor-pointer" title="Toggle Sound">
+                🔊
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Game Container -->
+    <div id="gameContainer">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- START OVERLAY -->
+        <div id="startScreen" class="absolute inset-0 bg-slate-950/75 backdrop-blur-sm rounded-2xl flex flex-col items-center justify-center p-4 text-center z-20">
+            <div class="bg-sky-600/90 border-4 border-white px-5 py-1.5 rounded-full mb-2 shadow-lg transform -rotate-2">
+                <span class="font-arcade text-lg sm:text-2xl text-white tracking-widest">TIMES SQUARE EDITION</span>
+            </div>
+            <h1 class="font-arcade text-4xl sm:text-6xl md:text-7xl text-white neon-text-blue leading-none mb-2">
+                READING IS MANDATORY
+            </h1>
+            <p class="font-arcade text-2xl sm:text-4xl text-pink-400 neon-text-pink mb-5 tracking-wider">
+                — THE CHASE —
+            </p>
+            <p class="max-w-md text-xs sm:text-sm text-slate-200 font-semibold mb-6 bg-slate-900/70 p-3 rounded-xl border border-slate-700">
+                Run as <span class="text-white font-extrabold">Rakai</span>! Escape <span class="text-sky-400 font-extrabold">Myron Gaines</span> and his glowing copy of <em>The Cat in the Hat</em>!
+            </p>
+            <p class="text-[11px] sm:text-xs font-bold text-amber-300/90 mb-4 tracking-wider uppercase">
+                Made by AI &amp; Ralpheal McCline
+            </p>
+            <button id="startBtn" class="arcade-btn bg-gradient-to-b from-sky-400 to-blue-600 hover:from-sky-300 hover:to-blue-500 text-white font-arcade text-3xl sm:text-4xl px-10 py-3 rounded-2xl border-2 border-sky-200 animate-pulse-fast cursor-pointer">
+                START RUNNING!
+            </button>
+            <div class="mt-5 flex flex-wrap justify-center gap-3 text-[11px] sm:text-xs font-bold text-slate-300">
+                <span class="bg-slate-800/90 px-3 py-1.5 rounded-lg border border-slate-600">⬆️ / SPACE / TAP = JUMP</span>
+                <span class="bg-slate-800/90 px-3 py-1.5 rounded-lg border border-slate-600">⬇️ / S = DUCK</span>
+            </div>
+        </div>
+
+        <!-- GAME OVER OVERLAY -->
+        <div id="gameOverScreen" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-md rounded-2xl flex flex-col items-center justify-center p-4 text-center z-20">
+            <div class="bg-red-600 border-4 border-white px-4 py-1 rounded-xl mb-3 transform rotate-2 shadow-xl">
+                <span class="font-arcade text-xl sm:text-3xl text-white">BUSTED!</span>
+            </div>
+            <h2 class="font-arcade text-4xl sm:text-6xl text-white neon-text-pink leading-none mb-2">
+                CAUGHT! TIME TO READ!
+            </h2>
+            <p class="text-sky-300 font-bold text-sm sm:text-lg mb-4 italic">
+                "Open the book, Rakai! Chapter 1 right now!" — Myron
+            </p>
+            <div class="flex gap-4 mb-6">
+                <div class="bg-slate-900 border-2 border-sky-400 rounded-xl px-5 py-2.5">
+                    <div class="text-xs font-bold text-slate-400 uppercase">Distance</div>
+                    <div id="finalScore" class="font-arcade text-3xl sm:text-4xl text-white">0m</div>
+                </div>
+                <div class="bg-slate-900 border-2 border-fuchsia-400 rounded-xl px-5 py-2.5">
+                    <div class="text-xs font-bold text-slate-400 uppercase">Best</div>
+                    <div id="finalHighScore" class="font-arcade text-3xl sm:text-4xl text-fuchsia-300">0m</div>
+                </div>
+            </div>
+            <button id="restartBtn" class="arcade-btn-red bg-gradient-to-b from-red-500 to-rose-700 hover:from-red-400 hover:to-rose-600 text-white font-arcade text-3xl sm:text-4xl px-10 py-3 rounded-2xl border-2 border-red-200 cursor-pointer">
+                RUN AGAIN!
+            </button>
+        </div>
+
+        <!-- WAKANDA ARRIVAL OVERLAY -->
+        <div id="wakandaScreen" class="hidden absolute inset-0 bg-gradient-to-t from-purple-950/90 via-purple-950/40 to-transparent rounded-2xl flex flex-col items-center justify-between p-4 sm:p-6 text-center z-20 pointer-events-none">
+            <div class="flex flex-col items-center mt-1 sm:mt-2">
+                <div class="bg-purple-900/90 border-2 border-amber-400 px-4 py-1 rounded-full mb-2 shadow-[0_0_20px_rgba(192,132,252,0.7)]">
+                    <span class="font-arcade text-sm sm:text-lg text-amber-300 tracking-widest">VIBRANIUM PORTAL COMPLETE</span>
+                </div>
+                <h2 class="font-arcade text-4xl sm:text-6xl md:text-7xl text-white neon-text-purple leading-none mb-1">
+                    WELCOME TO WAKANDA
+                </h2>
+                <p class="text-amber-200 font-bold text-xs sm:text-base md:text-lg max-w-xl bg-slate-950/60 px-4 py-1.5 rounded-xl border border-purple-400/50 backdrop-blur-sm">
+                    Myron caught you... <span class="text-sky-300">Reading is still mandatory, even in Wakanda!</span>
+                </p>
+            </div>
+
+            <div class="flex flex-col items-center gap-3 mb-1 pointer-events-auto">
+                <div class="flex gap-3 sm:gap-4">
+                    <div class="bg-slate-950/85 border-2 border-purple-400 rounded-xl px-4 sm:px-5 py-2 backdrop-blur-sm">
+                        <div class="text-[10px] sm:text-xs font-bold text-purple-300 uppercase">Chase Distance</div>
+                        <div id="wakandaScore" class="font-arcade text-2xl sm:text-3xl text-white">0m</div>
+                    </div>
+                    <div class="bg-slate-950/85 border-2 border-amber-400 rounded-xl px-4 sm:px-5 py-2 backdrop-blur-sm">
+                        <div class="text-[10px] sm:text-xs font-bold text-amber-300 uppercase">Best Record</div>
+                        <div id="wakandaHighScore" class="font-arcade text-2xl sm:text-3xl text-amber-300">0m</div>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <button id="wakandaRestartBtn" class="vibranium-btn bg-gradient-to-b from-purple-500 to-indigo-700 hover:from-purple-400 hover:to-indigo-600 text-white font-arcade text-2xl sm:text-3xl px-7 sm:px-9 py-2.5 rounded-2xl border-2 border-purple-200 cursor-pointer">
+                        PLAY AGAIN (BACK TO TIMES SQUARE)
+                    </button>
+                    <button id="exploreWakandaBtn" class="bg-slate-900/90 hover:bg-purple-900/80 text-amber-300 font-arcade text-xl sm:text-2xl px-5 py-2.5 rounded-2xl border-2 border-amber-400/80 transition cursor-pointer">
+                        ✨ VIBE IN WAKANDA
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile / On-Screen Controls Row (Placed cleanly below canvas) -->
+    <div class="w-full max-w-[1100px] flex items-center justify-center gap-4 mt-3 px-2">
+        <button id="duckBtn" class="flex-1 max-w-[200px] arcade-btn bg-slate-800 hover:bg-slate-700 text-white font-arcade text-xl sm:text-2xl py-3 rounded-2xl border-2 border-slate-500 flex items-center justify-center gap-2 cursor-pointer" style="box-shadow: 0 5px 0 #334155;">
+            ⬇️ DUCK
+        </button>
+        <button id="jumpBtn" class="flex-1 max-w-[200px] arcade-btn bg-gradient-to-b from-sky-500 to-blue-700 hover:from-sky-400 hover:to-blue-600 text-white font-arcade text-xl sm:text-2xl py-3 rounded-2xl border-2 border-sky-300 flex items-center justify-center gap-2 cursor-pointer">
+            ⬆️ JUMP
+        </button>
+    </div>
+    </main>
+
+    <!-- How to Play & Power-Ups Section -->
+    <section id="how-to-play" class="w-full max-w-[1100px] px-4 py-10">
+        <h2 class="font-arcade text-3xl sm:text-4xl text-white neon-text-blue mb-6 text-center">HOW TO PLAY</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-slate-900/80 border border-slate-700 rounded-2xl p-5">
+                <div class="text-3xl mb-2">🏃</div>
+                <h3 class="font-arcade text-2xl text-sky-400 mb-1">DODGE & RUN</h3>
+                <p class="text-sm text-slate-300">Use <strong>Space / Up Arrow / Tap</strong> to jump over cones, backpacks, and hot dog carts. Press <strong>Down / S</strong> to duck under flying <em>Cat in the Hat</em> books.</p>
+            </div>
+            <div class="bg-slate-900/80 border border-slate-700 rounded-2xl p-5">
+                <div class="text-3xl mb-2">🎧👟</div>
+                <h3 class="font-arcade text-2xl text-amber-400 mb-1">POWER-UPS</h3>
+                <p class="text-sm text-slate-300">Grab <strong>Headphones</strong> for a temporary Speed Boost & invincibility, or <strong>Sneakers</strong> to unlock Double Jump mid-air.</p>
+            </div>
+            <div class="bg-slate-900/80 border border-slate-700 rounded-2xl p-5">
+                <div class="text-3xl mb-2">🎵</div>
+                <h3 class="font-arcade text-2xl text-purple-400 mb-1">CUSTOM MUSIC</h3>
+                <p class="text-sm text-slate-300">Click the <strong>Upload MP3</strong> button above the game to load any song from your device (like <em>"Ali Ali Ali"</em>) and loop it while you play.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Lore Section -->
+    <section id="lore" class="w-full max-w-[1100px] px-4 pb-12">
+        <div class="bg-gradient-to-r from-indigo-950/90 via-purple-950/90 to-slate-900/90 border border-purple-500/40 rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-center gap-6">
+            <div class="text-6xl">🌀</div>
+            <div>
+                <h2 class="font-arcade text-3xl sm:text-4xl text-white neon-text-purple mb-2">FROM TIMES SQUARE TO WAKANDA</h2>
+                <p class="text-sm sm:text-base text-slate-200 leading-relaxed">
+                    In the middle of Times Square, Myron Gaines is on a mission to make sure reading is <strong>mandatory</strong>. If your lead drops to zero and he catches up to Rakai, a swirling Vibranium portal opens up and warps both of you straight to Wakanda—proving that even in the most futuristic city on Earth, Chapter 1 is still required.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="w-full border-t border-slate-800/80 bg-slate-950/90 py-6 text-center text-xs text-slate-400">
+        <p class="font-bold text-slate-300">READING IS MANDATORY: The Chase</p>
+        <p class="mt-1 text-amber-300 font-semibold">Made by AI &amp; Ralpheal McCline</p>
+        <p class="mt-1">Playable HTML5 Arcade Website • Works on Desktop & Mobile</p>
+    </footer>
+
+    <script>
+        /**
+         * READING IS MANDATORY: The Chase
+         * Single-file HTML5 Canvas arcade runner game.
+         * All graphics are procedurally rendered on Canvas with smooth animations.
+         */
+
+        // ==========================================
+        // 1. AUDIO ENGINE (Web Audio API - No external files)
+        // ==========================================
+        const AudioEngine = {
+            ctx: null,
+            muted: false,
+            bgmInterval: null,
+            bgmStep: 0,
+            customAudio: null,
+            usingCustomAudio: false,
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            },
+            loadCustomAudio(file) {
+                if (!file) return;
+                this.stopBGM();
+                if (this.customAudio) {
+                    this.customAudio.pause();
+                    URL.revokeObjectURL(this.customAudio.src);
+                }
+                const url = URL.createObjectURL(file);
+                this.customAudio = new Audio(url);
+                this.customAudio.loop = true;
+                this.customAudio.volume = 0.5;
+                this.usingCustomAudio = true;
+                if (!this.muted && (gameState === 'PLAYING' || gameState === 'WAKANDA')) {
+                    this.customAudio.play().catch(() => {});
+                }
+            },
+            startBGM() {
+                this.init();
+                if (this.usingCustomAudio && this.customAudio) {
+                    if (!this.muted) this.customAudio.play().catch(() => {});
+                    return;
+                }
+                if (this.bgmInterval) return;
+                // High-energy 138 BPM "Ali Ali Ali" rave-style procedural loop
+                const stepMs = (60 / 138 / 2) * 1000; // 8th-note steps
+                const leadNotes = [
+                    440, 440, 523.25, 440, 587.33, 440, 523.25, 392,
+                    440, 440, 523.25, 440, 659.25, 587.33, 523.25, 440
+                ];
+                const bassNotes = [110, 110, 110, 110, 130.81, 130.81, 98, 98];
+
+                this.bgmInterval = setInterval(() => {
+                    if (this.muted || !this.ctx || (gameState !== 'PLAYING' && gameState !== 'WAKANDA')) return;
+                    const step = this.bgmStep % 16;
+
+                    // Four-on-the-floor rave kick on even beats
+                    if (step % 2 === 0) {
+                        this.playTone(135, 'sine', 0.14, 0.22, 42);
+                    }
+                    // Off-beat crisp hi-hat
+                    if (step % 2 === 1) {
+                        this.playTone(5200 + Math.random() * 1200, 'triangle', 0.04, 0.04, 2400);
+                    }
+                    // Driving rave bassline
+                    const bFreq = bassNotes[Math.floor(step / 2) % bassNotes.length];
+                    this.playTone(bFreq, 'sawtooth', 0.13, 0.07, bFreq * 0.96);
+
+                    // Chanting "Ali Ali Ali" style rave lead (shifts slightly in Wakanda)
+                    let lFreq = leadNotes[step];
+                    if (gameState === 'WAKANDA') lFreq *= 1.122; // Regal key shift
+                    if (step % 2 === 0 || step === 7 || step === 13 || step === 15) {
+                        this.playTone(lFreq, 'square', 0.11, 0.055, lFreq * 1.02);
+                    }
+                    this.bgmStep++;
+                }, stepMs);
+            },
+            stopBGM() {
+                if (this.bgmInterval) {
+                    clearInterval(this.bgmInterval);
+                    this.bgmInterval = null;
+                }
+                if (this.customAudio) {
+                    this.customAudio.pause();
+                }
+            },
+            toggleMute() {
+                this.muted = !this.muted;
+                if (this.usingCustomAudio && this.customAudio) {
+                    if (this.muted) {
+                        this.customAudio.pause();
+                    } else if (gameState === 'PLAYING' || gameState === 'WAKANDA') {
+                        this.customAudio.play().catch(() => {});
+                    }
+                }
+                return this.muted;
+            },
+            playTone(freq, type, duration, vol = 0.12, slideFreq = null) {
+                if (this.muted || !this.ctx) return;
+                try {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                    if (slideFreq) {
+                        osc.frequency.exponentialRampToValueAtTime(slideFreq, this.ctx.currentTime + duration);
+                    }
+                    gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + duration);
+                } catch (e) { /* Ignore audio errors */ }
+            },
+            jump() { this.playTone(260, 'square', 0.14, 0.08, 560); },
+            doubleJump() { this.playTone(420, 'triangle', 0.16, 0.12, 820); },
+            duck() { this.playTone(180, 'sine', 0.1, 0.08, 95); },
+            stumble() { this.playTone(150, 'sawtooth', 0.22, 0.14, 65); },
+            powerup() {
+                this.playTone(523, 'square', 0.09, 0.09, 659);
+                setTimeout(() => this.playTone(659, 'square', 0.09, 0.09, 784), 80);
+                setTimeout(() => this.playTone(784, 'square', 0.16, 0.1, 1046), 160);
+            },
+            gameOver() {
+                this.playTone(260, 'sawtooth', 0.22, 0.12, 180);
+                setTimeout(() => this.playTone(180, 'sawtooth', 0.28, 0.14, 110), 200);
+                setTimeout(() => this.playTone(110, 'sawtooth', 0.45, 0.16, 65), 420);
+            },
+            portalWarp() {
+                // Sci-fi Vibranium portal sweep
+                this.playTone(120, 'sine', 0.85, 0.18, 920);
+                this.playTone(180, 'triangle', 0.85, 0.12, 1280);
+                setTimeout(() => this.playTone(440, 'sawtooth', 0.45, 0.08, 110), 300);
+                setTimeout(() => this.playTone(880, 'sine', 0.35, 0.1, 220), 600);
+            },
+            wakandaChime() {
+                // Regal Afrofuturist arrival chord
+                const notes = [220, 329.63, 440, 554.37, 659.25];
+                notes.forEach((freq, idx) => {
+                    setTimeout(() => {
+                        this.playTone(freq, 'triangle', 1.1, 0.09);
+                        this.playTone(freq * 1.5, 'sine', 0.9, 0.04);
+                    }, idx * 75);
+                });
+            }
+        };
+
+        // ==========================================
+        // 2. CANVAS & GAME STATE SETUP
+        // ==========================================
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Logical coordinate space (16:9 crisp internal resolution)
+        const W = 1280;
+        const H = 720;
+        canvas.width = W;
+        canvas.height = H;
+
+        // Ground height constant
+        const GROUND_Y = 600;
+
+        // DOM Elements
+        const scoreEl = document.getElementById('scoreDisplay');
+        const highScoreEl = document.getElementById('highScoreDisplay');
+        const leadBar = document.getElementById('leadBar');
+        const powerupIndicator = document.getElementById('powerupIndicator');
+        const powerupIcon = document.getElementById('powerupIcon');
+        const powerupText = document.getElementById('powerupText');
+        const startScreen = document.getElementById('startScreen');
+        const gameOverScreen = document.getElementById('gameOverScreen');
+        const wakandaScreen = document.getElementById('wakandaScreen');
+        const wakandaScoreEl = document.getElementById('wakandaScore');
+        const wakandaHighScoreEl = document.getElementById('wakandaHighScore');
+        const finalScoreEl = document.getElementById('finalScore');
+        const finalHighScoreEl = document.getElementById('finalHighScore');
+        const muteBtn = document.getElementById('muteBtn');
+
+        // Game Variables
+        let gameState = 'START'; // START, PLAYING, WARPING, WAKANDA, GAMEOVER
+        let highScore = parseInt(localStorage.getItem('rim_highscore') || '0', 10);
+        highScoreEl.textContent = `${highScore}m`;
+        let score = 0;
+        let speed = 9.5;
+        const maxSpeed = 24;
+        let frameCount = 0;
+        let bgOffset = 0;
+        let shakeTime = 0;
+        let shakeMagnitude = 0;
+        let warpProgress = 0;
+        let wakandaTime = 0;
+        let wakandaShips = [];
+        let vibraniumSparks = [];
+        let exploringWakanda = false;
+        let roadOffset = 0;
+
+        // Stumble & Chase mechanic (0 = caught, 3 = safe lead)
+        let lead = 3;
+        const MAX_LEAD = 3;
+        let invincibleTimer = 0;
+
+        // Rakai (Player)
+        const rakai = {
+            baseX: 430,
+            x: 430,
+            y: GROUND_Y,
+            vy: 0,
+            gravity: 0.92,
+            jumpForce: -19.5,
+            width: 58,
+            height: 118,
+            isDucking: false,
+            isGrounded: true,
+            jumpsUsed: 0,
+            maxJumps: 1,
+            doubleJumpTimer: 0,
+            speedBoostTimer: 0,
+            runCycle: 0
+        };
+
+        // Myron (Chaser)
+        const myron = {
+            x: 130,
+            targetX: 130,
+            y: GROUND_Y,
+            runCycle: 0,
+            bookGlow: 0
+        };
+
+        // Arrays for dynamic entities
+        let obstacles = [];
+        let powerups = [];
+        let particles = [];
+        let bubbles = [];
+        let bystanders = [];
+        let buildings = [];
+
+        // Funny quotes
+        const MYRON_QUOTES = [
+            "READ IT!", "NOT OPTIONAL!", "OPEN THE BOOK!",
+            "CHAPTER ONE!", "NO EXCUSES!", "CAT IN THE HAT!", "MANDATORY!"
+        ];
+        const RAKAI_QUOTES = [
+            "NO!!", "I'M OUT!", "NAH BRO!", "CHILL!", "NEVER!!", "TOO FAST!"
+        ];
+
+        // ==========================================
+        // 3. PROCEDURAL TIMES SQUARE BACKGROUND
+        // ==========================================
+        function initBackground() {
+            buildings = [];
+            let bx = 0;
+            const colors = ['#1e1b4b', '#172554', '#0f172a', '#2e1065', '#1e293b'];
+            const adColors = ['#f43f5e', '#38bdf8', '#facc15', '#a855f7', '#10b981', '#fb923c'];
+            while (bx < W + 400) {
+                const bw = 90 + Math.random() * 110;
+                const bh = 220 + Math.random() * 240;
+                const ads = [];
+                const numAds = 1 + Math.floor(Math.random() * 3);
+                for (let i = 0; i < numAds; i++) {
+                    ads.push({
+                        x: 10 + Math.random() * 12,
+                        y: 25 + i * 75 + Math.random() * 15,
+                        w: bw - 26,
+                        h: 35 + Math.random() * 25,
+                        color: adColors[Math.floor(Math.random() * adColors.length)]
+                    });
+                }
+                buildings.push({
+                    x: bx,
+                    w: bw,
+                    h: bh,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    ads
+                });
+                bx += bw + 6;
+            }
+
+            // Cheering Times Square crowd
+            bystanders = [];
+            const shirtColors = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#8b5cf6', '#f8fafc'];
+            for (let i = 0; i < 36; i++) {
+                bystanders.push({
+                    x: i * 44 + Math.random() * 20,
+                    h: 58 + Math.random() * 20,
+                    shirt: shirtColors[Math.floor(Math.random() * shirtColors.length)],
+                    skin: ['#f1c27d', '#c68642', '#8d5524', '#ffdbac'][Math.floor(Math.random() * 4)],
+                    bounceOffset: Math.random() * Math.PI * 2,
+                    holdingPhone: Math.random() > 0.55
+                });
+            }
+        }
+        initBackground();
+
+        // ==========================================
+        // 4. SPEECH BUBBLES & PARTICLES
+        // ==========================================
+        function spawnBubble(who, text) {
+            bubbles.push({
+                who, // 'myron' or 'rakai'
+                text,
+                timer: 85,
+                maxTimer: 85,
+                offsetY: 0
+            });
+        }
+
+        function spawnParticles(x, y, color, count = 12, speedScale = 1) {
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x,
+                    y,
+                    vx: (Math.random() - 0.5) * 9 * speedScale,
+                    vy: (Math.random() - 0.8) * 9 * speedScale,
+                    size: 4 + Math.random() * 6,
+                    color,
+                    life: 25 + Math.random() * 20,
+                    maxLife: 45
+                });
+            }
+        }
+
+        function triggerShake(duration, magnitude) {
+            shakeTime = duration;
+            shakeMagnitude = magnitude;
+        }
+
+        // ==========================================
+        // 5. CONTROLS (KEYBOARD, MOUSE, TOUCH)
+        // ==========================================
+        function doJump() {
+            if (gameState !== 'PLAYING') return;
+            AudioEngine.init();
+            if (rakai.isGrounded) {
+                rakai.vy = rakai.jumpForce;
+                rakai.isGrounded = false;
+                rakai.isDucking = false;
+                rakai.jumpsUsed = 1;
+                AudioEngine.jump();
+                spawnParticles(rakai.x, GROUND_Y, '#cbd5e1', 7, 0.7);
+            } else if (rakai.jumpsUsed < rakai.maxJumps) {
+                rakai.vy = rakai.jumpForce * 0.92;
+                rakai.jumpsUsed++;
+                AudioEngine.doubleJump();
+                spawnParticles(rakai.x, rakai.y, '#38bdf8', 12, 1.1);
+            }
+        }
+
+        function setDuck(active) {
+            if (gameState !== 'PLAYING') return;
+            AudioEngine.init();
+            if (active && !rakai.isDucking) {
+                AudioEngine.duck();
+            }
+            rakai.isDucking = active;
+            if (active && !rakai.isGrounded) {
+                rakai.vy += 12; // Fast drop!
+            }
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+                e.preventDefault();
+                if (gameState === 'START' || gameState === 'GAMEOVER') {
+                    startGame();
+                } else {
+                    doJump();
+                }
+            }
+            if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+                e.preventDefault();
+                setDuck(true);
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+                setDuck(false);
+            }
+        });
+
+        // Canvas tap to jump
+        canvas.addEventListener('mousedown', () => doJump());
+        canvas.addEventListener('touchstart', (e) => {
+            if (gameState === 'PLAYING') {
+                e.preventDefault();
+                doJump();
+            }
+        }, { passive: false });
+
+        // On-screen buttons
+        const jumpBtn = document.getElementById('jumpBtn');
+        const duckBtn = document.getElementById('duckBtn');
+        jumpBtn.addEventListener('mousedown', (e) => { e.stopPropagation(); doJump(); });
+        jumpBtn.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); doJump(); }, { passive: false });
+
+        duckBtn.addEventListener('mousedown', (e) => { e.stopPropagation(); setDuck(true); });
+        duckBtn.addEventListener('mouseup', (e) => { e.stopPropagation(); setDuck(false); });
+        duckBtn.addEventListener('mouseleave', () => setDuck(false));
+        duckBtn.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); setDuck(true); }, { passive: false });
+        duckBtn.addEventListener('touchend', (e) => { e.preventDefault(); e.stopPropagation(); setDuck(false); }, { passive: false });
+
+        document.getElementById('startBtn').addEventListener('click', startGame);
+        document.getElementById('restartBtn').addEventListener('click', startGame);
+        document.getElementById('wakandaRestartBtn').addEventListener('click', startGame);
+        document.getElementById('exploreWakandaBtn').addEventListener('click', () => {
+            exploringWakanda = !exploringWakanda;
+            const btn = document.getElementById('exploreWakandaBtn');
+            if (exploringWakanda) {
+                btn.textContent = '◀ SHOW BANNER';
+                wakandaScreen.querySelector('div:first-child').classList.add('opacity-20');
+            } else {
+                btn.textContent = '✨ VIBE IN WAKANDA';
+                wakandaScreen.querySelector('div:first-child').classList.remove('opacity-20');
+            }
+        });
+
+        muteBtn.addEventListener('click', () => {
+            const isMuted = AudioEngine.toggleMute();
+            muteBtn.textContent = isMuted ? '🔇' : '🔊';
+        });
+
+        document.getElementById('bgmUpload').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                AudioEngine.loadCustomAudio(file);
+            }
+        });
+
+        // ==========================================
+        // 6. GAME LIFECYCLE
+        // ==========================================
+        function startGame() {
+            AudioEngine.init();
+            AudioEngine.startBGM();
+            gameState = 'PLAYING';
+            score = 0;
+            speed = 9.5;
+            lead = MAX_LEAD;
+            invincibleTimer = 0;
+            frameCount = 0;
+            warpProgress = 0;
+            wakandaTime = 0;
+            exploringWakanda = false;
+            obstacles = [];
+            powerups = [];
+            particles = [];
+            bubbles = [];
+            vibraniumSparks = [];
+
+            rakai.x = rakai.baseX;
+            rakai.y = GROUND_Y;
+            rakai.vy = 0;
+            rakai.isDucking = false;
+            rakai.isGrounded = true;
+            rakai.jumpsUsed = 0;
+            rakai.maxJumps = 1;
+            rakai.doubleJumpTimer = 0;
+            rakai.speedBoostTimer = 0;
+
+            myron.x = 120;
+            myron.targetX = 120;
+
+            startScreen.classList.add('hidden');
+            gameOverScreen.classList.add('hidden');
+            wakandaScreen.classList.add('hidden');
+            wakandaScreen.querySelector('div:first-child').classList.remove('opacity-20');
+            document.getElementById('exploreWakandaBtn').textContent = '✨ VIBE IN WAKANDA';
+            updateHUD();
+
+            spawnBubble('myron', 'READ IT, RAKAI!');
+            setTimeout(() => {
+                if (gameState === 'PLAYING') spawnBubble('rakai', "I'M OUT!!");
+            }, 900);
+        }
+
+        function initWakandaScene() {
+            wakandaShips = [
+                { x: 120, y: 150, speed: 2.2, scale: 0.9, dir: 1 },
+                { x: 1050, y: 210, speed: 1.6, scale: 0.65, dir: -1 },
+                { x: 520, y: 110, speed: 2.8, scale: 0.5, dir: 1 }
+            ];
+            vibraniumSparks = [];
+            for (let i = 0; i < 45; i++) {
+                vibraniumSparks.push({
+                    x: Math.random() * W,
+                    y: Math.random() * GROUND_Y,
+                    r: 1.5 + Math.random() * 3.5,
+                    vy: -0.4 - Math.random() * 1.1,
+                    alpha: 0.3 + Math.random() * 0.7,
+                    color: Math.random() > 0.3 ? '#c084fc' : '#fde047'
+                });
+            }
+        }
+
+        function triggerWakandaWarp() {
+            gameState = 'WARPING';
+            warpProgress = 0;
+            AudioEngine.portalWarp();
+            triggerShake(40, 14);
+            spawnParticles(rakai.x, rakai.y - 60, '#c084fc', 35, 1.8);
+            spawnParticles(rakai.x, rakai.y - 60, '#38bdf8', 25, 1.5);
+            spawnBubble('myron', 'TO WAKANDA!');
+
+            const finalMeters = Math.floor(score);
+            if (finalMeters > highScore) {
+                highScore = finalMeters;
+                localStorage.setItem('rim_highscore', highScore.toString());
+            }
+            highScoreEl.textContent = `${highScore}m`;
+            wakandaScoreEl.textContent = `${finalMeters}m`;
+            wakandaHighScoreEl.textContent = `${highScore}m`;
+            initWakandaScene();
+        }
+
+        function triggerGameOver() {
+            gameState = 'GAMEOVER';
+            AudioEngine.gameOver();
+            triggerShake(18, 12);
+
+            const finalMeters = Math.floor(score);
+            if (finalMeters > highScore) {
+                highScore = finalMeters;
+                localStorage.setItem('rim_highscore', highScore.toString());
+            }
+
+            finalScoreEl.textContent = `${finalMeters}m`;
+            finalHighScoreEl.textContent = `${highScore}m`;
+            highScoreEl.textContent = `${highScore}m`;
+            gameOverScreen.classList.remove('hidden');
+        }
+
+        function updateHUD() {
+            scoreEl.textContent = `${Math.floor(score)}m`;
+            leadBar.style.width = `${Math.max(0, (lead / MAX_LEAD) * 100)}%`;
+
+            if (rakai.speedBoostTimer > 0) {
+                powerupIndicator.classList.remove('hidden');
+                powerupIndicator.classList.add('flex');
+                powerupIcon.textContent = '🎧';
+                powerupText.textContent = 'BOOST!';
+            } else if (rakai.doubleJumpTimer > 0) {
+                powerupIndicator.classList.remove('hidden');
+                powerupIndicator.classList.add('flex');
+                powerupIcon.textContent = '👟';
+                powerupText.textContent = 'DOUBLE JUMP';
+            } else {
+                powerupIndicator.classList.add('hidden');
+                powerupIndicator.classList.remove('flex');
+            }
+        }
+
+        // ==========================================
+        // 7. SPAWNERS (OBSTACLES & POWER-UPS)
+        // ==========================================
+        let spawnTimer = 75;
+        let powerupTimer = 380;
+
+        function spawnObstacle() {
+            const roll = Math.random();
+            if (roll < 0.30) {
+                // Traffic Cone (low, easy jump)
+                obstacles.push({
+                    type: 'cone',
+                    x: W + 80,
+                    y: GROUND_Y,
+                    w: 44,
+                    h: 54,
+                    hit: false
+                });
+            } else if (roll < 0.55) {
+                // Backpack (low)
+                obstacles.push({
+                    type: 'backpack',
+                    x: W + 80,
+                    y: GROUND_Y,
+                    w: 52,
+                    h: 48,
+                    hit: false
+                });
+            } else if (roll < 0.78) {
+                // Hot Dog Cart (wider/taller)
+                obstacles.push({
+                    type: 'cart',
+                    x: W + 80,
+                    y: GROUND_Y,
+                    w: 92,
+                    h: 72,
+                    hit: false
+                });
+            } else {
+                // Flying 'Cat in the Hat' Book (DUCK under!)
+                obstacles.push({
+                    type: 'flying_book',
+                    x: W + 80,
+                    y: GROUND_Y - 102, // Positioned right at standing head height
+                    w: 62,
+                    h: 46,
+                    hit: false,
+                    wave: Math.random() * Math.PI * 2
+                });
+            }
+        }
+
+        function spawnPowerup() {
+            const isHeadphones = Math.random() > 0.5;
+            powerups.push({
+                type: isHeadphones ? 'headphones' : 'sneakers',
+                x: W + 80,
+                y: GROUND_Y - 115 - Math.random() * 55,
+                r: 26,
+                bob: 0
+            });
+        }
+
+        // ==========================================
+        // 8. UPDATE LOOP
+        // ==========================================
+        function update() {
+            frameCount++;
+            myron.bookGlow = 0.6 + Math.sin(frameCount * 0.15) * 0.4;
+
+            if (shakeTime > 0) shakeTime--;
+
+            if (gameState === 'WARPING') {
+                warpProgress += 0.014;
+                // Update particles during warp
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const pt = particles[i];
+                    pt.x += pt.vx;
+                    pt.y += pt.vy;
+                    pt.life--;
+                    if (pt.life <= 0) particles.splice(i, 1);
+                }
+                if (warpProgress >= 1) {
+                    gameState = 'WAKANDA';
+                    wakandaTime = 0;
+                    AudioEngine.wakandaChime();
+                    wakandaScreen.classList.remove('hidden');
+                    bubbles = [];
+                    spawnBubble('myron', 'STILL MANDATORY!');
+                    setTimeout(() => {
+                        if (gameState === 'WAKANDA') spawnBubble('rakai', 'EVEN HERE?!');
+                    }, 1100);
+                }
+                return;
+            }
+
+            if (gameState === 'WAKANDA') {
+                wakandaTime++;
+                // Animate Royal Talon ships
+                wakandaShips.forEach(s => {
+                    s.x += s.speed * s.dir;
+                    if (s.dir === 1 && s.x > W + 120) s.x = -120;
+                    if (s.dir === -1 && s.x < -120) s.x = W + 120;
+                });
+                // Floating vibranium particles
+                vibraniumSparks.forEach(sp => {
+                    sp.y += sp.vy;
+                    if (sp.y < 0) {
+                        sp.y = GROUND_Y;
+                        sp.x = Math.random() * W;
+                    }
+                });
+                // Update bubbles
+                for (let i = bubbles.length - 1; i >= 0; i--) {
+                    bubbles[i].timer--;
+                    bubbles[i].offsetY -= 0.18;
+                    if (bubbles[i].timer <= 0) bubbles.splice(i, 1);
+                }
+                return;
+            }
+
+            if (gameState !== 'PLAYING') {
+                // Subtle idle animation on start screen
+                bgOffset += 1.5;
+                roadOffset += 3;
+                rakai.runCycle += 0.18;
+                myron.runCycle += 0.18;
+                return;
+            }
+
+            // Speed & Score progression
+            const activeSpeed = rakai.speedBoostTimer > 0 ? speed * 1.45 : speed;
+            score += activeSpeed * 0.045;
+            speed = Math.min(maxSpeed, 9.5 + score * 0.012);
+
+            bgOffset += activeSpeed * 0.25;
+            roadOffset += activeSpeed;
+
+            // Random funny speech bubbles
+            if (frameCount % 260 === 0 && Math.random() > 0.35) {
+                const quote = MYRON_QUOTES[Math.floor(Math.random() * MYRON_QUOTES.length)];
+                spawnBubble('myron', quote);
+            }
+            if (frameCount % 330 === 140 && Math.random() > 0.4) {
+                const quote = RAKAI_QUOTES[Math.floor(Math.random() * RAKAI_QUOTES.length)];
+                spawnBubble('rakai', quote);
+            }
+
+            // Power-up timers
+            if (rakai.doubleJumpTimer > 0) {
+                rakai.doubleJumpTimer--;
+                rakai.maxJumps = 2;
+            } else {
+                rakai.maxJumps = 1;
+            }
+            if (rakai.speedBoostTimer > 0) {
+                rakai.speedBoostTimer--;
+                if (frameCount % 3 === 0) {
+                    spawnParticles(rakai.x - 15, rakai.y - 50, '#facc15', 2, 0.5);
+                }
+            }
+            if (invincibleTimer > 0) invincibleTimer--;
+
+            // Rakai physics
+            rakai.vy += rakai.gravity;
+            rakai.y += rakai.vy;
+            if (rakai.y >= GROUND_Y) {
+                rakai.y = GROUND_Y;
+                rakai.vy = 0;
+                rakai.isGrounded = true;
+                rakai.jumpsUsed = 0;
+            }
+            rakai.runCycle += rakai.speedBoostTimer > 0 ? 0.38 : 0.26;
+
+            // Myron chases closer as lead drops
+            myron.targetX = 110 + (MAX_LEAD - lead) * 95;
+            myron.x += (myron.targetX - myron.x) * 0.08;
+            myron.runCycle += 0.28;
+
+            // Spawn obstacles
+            spawnTimer--;
+            if (spawnTimer <= 0) {
+                spawnObstacle();
+                const minGap = Math.max(42, 85 - speed * 2.2);
+                spawnTimer = minGap + Math.random() * 48;
+            }
+
+            // Spawn power-ups
+            powerupTimer--;
+            if (powerupTimer <= 0) {
+                spawnPowerup();
+                powerupTimer = 420 + Math.random() * 240;
+            }
+
+            // Rakai hitbox (shrinks vertically when ducking)
+            const rHeight = rakai.isDucking ? 56 : 108;
+            const rBox = {
+                x: rakai.x - 22,
+                y: rakai.y - rHeight,
+                w: 44,
+                h: rHeight
+            };
+
+            // Update obstacles
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                const o = obstacles[i];
+                o.x -= activeSpeed * (o.type === 'flying_book' ? 1.25 : 1);
+                if (o.type === 'flying_book') {
+                    o.wave += 0.12;
+                }
+
+                // Collision check
+                const oBox = {
+                    x: o.x - o.w / 2 + 6,
+                    y: o.y - o.h + 4,
+                    w: o.w - 12,
+                    h: o.h - 6
+                };
+
+                if (!o.hit && invincibleTimer === 0 && rakai.speedBoostTimer === 0 &&
+                    rBox.x < oBox.x + oBox.w &&
+                    rBox.x + rBox.w > oBox.x &&
+                    rBox.y < oBox.y + oBox.h &&
+                    rBox.y + rBox.h > oBox.y) {
+
+                    o.hit = true;
+                    lead--;
+                    invincibleTimer = 55;
+                    AudioEngine.stumble();
+                    triggerShake(12, 9);
+                    spawnParticles(rakai.x, rakai.y - 50, '#ef4444', 18, 1.3);
+                    spawnBubble('myron', 'GOTCHA!');
+
+                    if (lead <= 0) {
+                        myron.x = rakai.x - 55;
+                        triggerWakandaWarp();
+                        return;
+                    }
+                }
+
+                if (o.x < -120) {
+                    obstacles.splice(i, 1);
+                }
+            }
+
+            // Update power-ups
+            for (let i = powerups.length - 1; i >= 0; i--) {
+                const p = powerups[i];
+                p.x -= activeSpeed;
+                p.bob += 0.1;
+
+                const dx = rakai.x - p.x;
+                const dy = (rakai.y - 55) - p.y;
+                if (Math.hypot(dx, dy) < p.r + 36) {
+                    AudioEngine.powerup();
+                    spawnParticles(p.x, p.y, '#facc15', 16, 1.2);
+                    if (p.type === 'headphones') {
+                        rakai.speedBoostTimer = 260;
+                        spawnBubble('rakai', 'SPEED BOOST!');
+                    } else {
+                        rakai.doubleJumpTimer = 420;
+                        spawnBubble('rakai', 'DOUBLE JUMP!');
+                    }
+                    powerups.splice(i, 1);
+                    continue;
+                }
+                if (p.x < -80) powerups.splice(i, 1);
+            }
+
+            // Update particles
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const pt = particles[i];
+                pt.x += pt.vx;
+                pt.y += pt.vy;
+                pt.vy += 0.35;
+                pt.life--;
+                if (pt.life <= 0) particles.splice(i, 1);
+            }
+
+            // Update bubbles
+            for (let i = bubbles.length - 1; i >= 0; i--) {
+                bubbles[i].timer--;
+                bubbles[i].offsetY -= 0.18;
+                if (bubbles[i].timer <= 0) bubbles.splice(i, 1);
+            }
+
+            updateHUD();
+        }
+
+        function drawBook(x, y, w, h, glowing = false) {
+            ctx.save();
+            ctx.translate(x, y);
+            if (glowing) {
+                ctx.shadowColor = '#38bdf8';
+                ctx.shadowBlur = 18;
+            }
+            ctx.fillStyle = '#0284c7';
+            ctx.strokeStyle = '#e0f2fe';
+            ctx.lineWidth = 2.5;
+            roundRect(ctx, -w / 2, -h / 2, w, h, 5, true, true);
+
+            ctx.shadowBlur = 0;
+            // Stripes on hat icon
+            ctx.fillStyle = '#ef4444';
+            ctx.fillRect(-w * 0.25, -h * 0.25, w * 0.5, 6);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(-w * 0.25, -h * 0.25 + 6, w * 0.5, 6);
+            ctx.fillStyle = '#ef4444';
+            ctx.fillRect(-w * 0.25, -h * 0.25 + 12, w * 0.5, 6);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 9px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('CAT', 0, h * 0.25);
+            ctx.restore();
+        }
+
+        function drawBackground() {
+            // Night sky gradient
+            const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+            sky.addColorStop(0, '#090b1a');
+            sky.addColorStop(0.6, '#1e1b4b');
+            sky.addColorStop(1, '#312e81');
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, W, GROUND_Y);
+
+            // Scrolling Times Square buildings
+            const totalW = buildings.reduce((sum, b) => sum + b.w + 6, 0);
+            buildings.forEach(b => {
+                let bx = ((b.x - bgOffset) % totalW + totalW) % totalW - 200;
+                ctx.fillStyle = b.color;
+                ctx.fillRect(bx, GROUND_Y - b.h, b.w, b.h);
+                b.ads.forEach(ad => {
+                    ctx.fillStyle = ad.color;
+                    ctx.fillRect(bx + ad.x, GROUND_Y - b.h + ad.y, ad.w, ad.h);
+                });
+            });
+
+            // Bystanders
+            bystanders.forEach(p => {
+                const px = ((p.x - bgOffset * 0.8) % (W + 200) + (W + 200)) % (W + 200) - 80;
+                const bounce = Math.abs(Math.sin(frameCount * 0.1 + p.bounceOffset)) * 5;
+                ctx.fillStyle = p.shirt;
+                ctx.fillRect(px - 10, GROUND_Y - p.h - bounce, 20, p.h * 0.6);
+                ctx.fillStyle = p.skin;
+                ctx.beginPath();
+                ctx.arc(px, GROUND_Y - p.h - 10 - bounce, 9, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Asphalt road
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
+            ctx.fillStyle = '#334155';
+            ctx.fillRect(0, GROUND_Y, W, 6);
+
+            // Dashed road lines
+            ctx.fillStyle = '#facc15';
+            const dashW = 60;
+            const gap = 50;
+            const offset = roadOffset % (dashW + gap);
+            for (let x = -offset; x < W + dashW; x += dashW + gap) {
+                ctx.fillRect(x, GROUND_Y + 46, dashW, 8);
+            }
+        }
+
+        function drawVibraniumBook(x, y, w, h) {
+            ctx.save();
+            ctx.translate(x, y);
+            const bob = Math.sin(frameCount * 0.08) * 12;
+            ctx.translate(0, bob);
+            ctx.rotate(Math.sin(frameCount * 0.04) * 0.08);
+
+            // Purple/Blue Vibranium energy aura
+            ctx.shadowColor = '#c084fc';
+            ctx.shadowBlur = 35 + Math.sin(frameCount * 0.12) * 12;
+            const ringGrad = ctx.createRadialGradient(0, 0, 12, 0, 0, 62);
+            ringGrad.addColorStop(0, 'rgba(192, 132, 252, 0.55)');
+            ringGrad.addColorStop(0.6, 'rgba(56, 189, 248, 0.25)');
+            ringGrad.addColorStop(1, 'rgba(192, 132, 252, 0)');
+            ctx.fillStyle = ringGrad;
+            ctx.beginPath();
+            ctx.arc(0, 0, 62, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Draw the book itself
+            drawBook(0, 0, w, h, true);
+            ctx.restore();
+        }
+
+        function drawWakandaScene() {
+            // Golden-Purple Afrofuturist Sunset Sky
+            const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+            sky.addColorStop(0, '#1e0a3c');
+            sky.addColorStop(0.45, '#581c87');
+            sky.addColorStop(0.78, '#c026d3');
+            sky.addColorStop(1, '#f59e0b');
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, W, GROUND_Y);
+
+            // Glowing Golden Sun
+            ctx.save();
+            ctx.shadowColor = '#fbbf24';
+            ctx.shadowBlur = 60;
+            ctx.fillStyle = '#fde047';
+            ctx.beginPath();
+            ctx.arc(W / 2, GROUND_Y - 170, 95, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // Distant lush mountain ridges with waterfalls
+            ctx.fillStyle = '#2e1065';
+            ctx.beginPath();
+            ctx.moveTo(0, GROUND_Y);
+            ctx.lineTo(0, 340);
+            ctx.lineTo(180, 260);
+            ctx.lineTo(360, 350);
+            ctx.lineTo(920, 350);
+            ctx.lineTo(1100, 240);
+            ctx.lineTo(W, 330);
+            ctx.lineTo(W, GROUND_Y);
+            ctx.closePath();
+            ctx.fill();
+
+            // Shimmering Waterfalls
+            const wfGrad = ctx.createLinearGradient(0, 300, 0, GROUND_Y);
+            wfGrad.addColorStop(0, 'rgba(186, 230, 253, 0.85)');
+            wfGrad.addColorStop(1, 'rgba(56, 189, 248, 0.35)');
+            ctx.fillStyle = wfGrad;
+            ctx.fillRect(160, 300, 26, 300);
+            ctx.fillRect(1085, 290, 32, 310);
+
+            // Futuristic Wakandan Skyscrapers (Stepped spires & rounded towers)
+            const towers = [
+                { x: 260, w: 68, h: 270, glow: '#a855f7' },
+                { x: 345, w: 92, h: 350, glow: '#c084fc' },
+                { x: 465, w: 62, h: 290, glow: '#38bdf8' },
+                { x: 755, w: 62, h: 295, glow: '#38bdf8' },
+                { x: 835, w: 98, h: 360, glow: '#c084fc' },
+                { x: 950, w: 70, h: 265, glow: '#a855f7' }
+            ];
+            towers.forEach(t => {
+                ctx.fillStyle = '#0f0728';
+                ctx.beginPath();
+                ctx.moveTo(t.x, GROUND_Y);
+                ctx.lineTo(t.x + 10, GROUND_Y - t.h + 40);
+                ctx.lineTo(t.x + t.w / 2, GROUND_Y - t.h);
+                ctx.lineTo(t.x + t.w - 10, GROUND_Y - t.h + 40);
+                ctx.lineTo(t.x + t.w, GROUND_Y);
+                ctx.closePath();
+                ctx.fill();
+
+                // Vibranium energy veins on towers
+                ctx.strokeStyle = t.glow;
+                ctx.lineWidth = 3;
+                ctx.globalAlpha = 0.75 + Math.sin(frameCount * 0.08 + t.x) * 0.25;
+                ctx.beginPath();
+                ctx.moveTo(t.x + t.w / 2, GROUND_Y - t.h + 10);
+                ctx.lineTo(t.x + t.w / 2, GROUND_Y);
+                ctx.stroke();
+                ctx.globalAlpha = 1;
+            });
+
+            // Central Citadel Spire
+            ctx.fillStyle = '#140836';
+            ctx.beginPath();
+            ctx.moveTo(570, GROUND_Y);
+            ctx.lineTo(615, 220);
+            ctx.lineTo(W / 2, 165);
+            ctx.lineTo(665, 220);
+            ctx.lineTo(710, GROUND_Y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#c084fc';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // Royal Talon Fighter-style Flying Ships
+            wakandaShips.forEach(s => {
+                ctx.save();
+                ctx.translate(s.x, s.y + Math.sin(frameCount * 0.06 + s.y) * 5);
+                ctx.scale(s.scale * s.dir, s.scale);
+                ctx.fillStyle = '#09090b';
+                ctx.strokeStyle = '#c084fc';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(38, 0);
+                ctx.lineTo(-10, -14);
+                ctx.lineTo(-34, -8);
+                ctx.lineTo(-22, 0);
+                ctx.lineTo(-34, 8);
+                ctx.lineTo(-10, 14);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                // Thruster glow
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(-28, 0, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            // Sleek Vibranium Platform / Ground
+            const gGrad = ctx.createLinearGradient(0, GROUND_Y, 0, H);
+            gGrad.addColorStop(0, '#3b0764');
+            gGrad.addColorStop(1, '#090418');
+            ctx.fillStyle = gGrad;
+            ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
+
+            // Glowing Vibranium floor trim line
+            ctx.save();
+            ctx.shadowColor = '#c084fc';
+            ctx.shadowBlur = 18;
+            ctx.fillStyle = '#e879f9';
+            ctx.fillRect(0, GROUND_Y, W, 5);
+            ctx.restore();
+
+            // Floating Vibranium Sparks
+            vibraniumSparks.forEach(sp => {
+                ctx.save();
+                ctx.globalAlpha = sp.alpha;
+                ctx.fillStyle = sp.color;
+                ctx.beginPath();
+                ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            // Floating Vibranium-infused 'The Cat in the Hat' Book center stage
+            drawVibraniumBook(W / 2, GROUND_Y - 165, 58, 76);
+
+            // Position Rakai & Myron standing in Wakanda
+            myron.x = W / 2 - 180;
+            myron.y = GROUND_Y;
+            myron.runCycle = 0; // Calm stance
+            rakai.x = W / 2 + 180;
+            rakai.y = GROUND_Y;
+            rakai.isDucking = false;
+            rakai.runCycle = 0;
+
+            drawMyron();
+            drawRakai();
+            drawBubbles();
+        }
+
+        function drawWarpOverlay() {
+            const p = warpProgress;
+            ctx.save();
+            // Expanding purple/blue sci-fi vibranium portal rings centered between Myron & Rakai
+            const cx = (myron.x + rakai.x) / 2;
+            const cy = GROUND_Y - 60;
+            const maxR = W * 1.15;
+
+            const grad = ctx.createRadialGradient(cx, cy, maxR * p * 0.1, cx, cy, maxR * p + 60);
+            grad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+            grad.addColorStop(0.35, 'rgba(192, 132, 252, 0.92)');
+            grad.addColorStop(0.7, 'rgba(88, 28, 135, 0.85)');
+            grad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(cx, cy, maxR * p + 60, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Swirling speed rings
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 6;
+            for (let i = 0; i < 4; i++) {
+                const r = ((p * 900 + i * 160) % maxR);
+                ctx.globalAlpha = Math.max(0, 1 - r / maxR);
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        function render() {
+            ctx.save();
+            if (shakeTime > 0) {
+                const sx = (Math.random() - 0.5) * shakeMagnitude;
+                const sy = (Math.random() - 0.5) * shakeMagnitude;
+                ctx.translate(sx, sy);
+            }
+
+            if (gameState === 'WAKANDA') {
+                drawWakandaScene();
+            } else {
+                drawBackground();
+                drawObstacles();
+                drawPowerups();
+                drawMyron();
+                drawRakai();
+                drawParticles();
+                drawBubbles();
+
+                if (gameState === 'WARPING') {
+                    drawWarpOverlay();
+                }
+            }
+
+            ctx.restore();
+        }
+
+        function drawRakai() {
+            ctx.save();
+            ctx.translate(rakai.x, rakai.y);
+
+            // Blink when invincible after stumble
+            if (invincibleTimer > 0 && Math.floor(frameCount / 4) % 2 === 0) {
+                ctx.globalAlpha = 0.5;
+            }
+
+            // Shadow on ground
+            ctx.fillStyle = 'rgba(0,0,0,0.45)';
+            ctx.beginPath();
+            ctx.ellipse(0, 6, 28, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            const legSwing = Math.sin(rakai.runCycle) * 24;
+            const armSwing = Math.cos(rakai.runCycle) * 26;
+
+            if (rakai.isDucking) {
+                // Ducking pose
+                ctx.translate(0, 14);
+                // Legs tucked
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 14;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(-10, -24);
+                ctx.lineTo(14, -8);
+                ctx.stroke();
+                // White T-shirt crouched
+                ctx.fillStyle = '#ffffff';
+                roundRect(ctx, -20, -56, 44, 34, 10, true, false);
+                // Head + Black Durag
+                ctx.fillStyle = '#5c381f';
+                ctx.beginPath();
+                ctx.arc(16, -62, 18, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#09090b';
+                ctx.beginPath();
+                ctx.arc(14, -66, 18, Math.PI, Math.PI * 2);
+                ctx.fill();
+                // Durag tail
+                ctx.fillRect(-10, -68, 18, 8);
+            } else {
+                // Forward leaning sprint
+                ctx.rotate(0.14);
+
+                // Back leg (black pants)
+                ctx.strokeStyle = '#09090b';
+                ctx.lineWidth = 14;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(0, -45);
+                ctx.lineTo(-legSwing, -6);
+                ctx.stroke();
+                // White sneaker
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillRect(-legSwing - 8, -10, 22, 10);
+
+                // Back arm
+                ctx.strokeStyle = '#5c381f';
+                ctx.lineWidth = 11;
+                ctx.beginPath();
+                ctx.moveTo(2, -88);
+                ctx.lineTo(armSwing * 0.9, -62);
+                ctx.stroke();
+
+                // Torso (White T-shirt)
+                ctx.fillStyle = '#ffffff';
+                ctx.strokeStyle = '#e2e8f0';
+                ctx.lineWidth = 2;
+                roundRect(ctx, -18, -96, 36, 54, 10, true, true);
+
+                // Front leg (black pants)
+                ctx.strokeStyle = '#18181b';
+                ctx.lineWidth = 14;
+                ctx.beginPath();
+                ctx.moveTo(2, -45);
+                ctx.lineTo(legSwing, -6);
+                ctx.stroke();
+                // Front sneaker
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(legSwing - 6, -10, 22, 10);
+
+                // Front arm
+                ctx.strokeStyle = '#6f4528';
+                ctx.lineWidth = 11;
+                ctx.beginPath();
+                ctx.moveTo(0, -88);
+                ctx.lineTo(-armSwing, -58);
+                ctx.stroke();
+
+                // Head
+                ctx.fillStyle = '#6f4528';
+                ctx.beginPath();
+                ctx.arc(4, -114, 19, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Expressive terrified eye & mouth
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(14, -116, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#000000';
+                ctx.beginPath();
+                ctx.arc(15.5, -116, 2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#450a0a';
+                ctx.beginPath();
+                ctx.ellipse(14, -106, 5, 6, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Black Durag / Headwrap
+                ctx.fillStyle = '#09090b';
+                ctx.beginPath();
+                ctx.arc(2, -118, 20, Math.PI * 0.9, Math.PI * 2.05);
+                ctx.fill();
+                // Flowing durag tail in wind
+                const flap = Math.sin(frameCount * 0.4) * 5;
+                ctx.beginPath();
+                ctx.moveTo(-16, -118);
+                ctx.lineTo(-38, -110 + flap);
+                ctx.lineTo(-32, -102 + flap);
+                ctx.lineTo(-14, -110);
+                ctx.closePath();
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        function drawMyron() {
+            ctx.save();
+            ctx.translate(myron.x, myron.y);
+
+            // Ground shadow
+            ctx.fillStyle = 'rgba(0,0,0,0.45)';
+            ctx.beginPath();
+            ctx.ellipse(0, 6, 30, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            const legSwing = Math.sin(myron.runCycle) * 26;
+            // Aggressive forward lean
+            ctx.rotate(0.2);
+
+            // Back leg (all black athletic outfit)
+            ctx.strokeStyle = '#09090b';
+            ctx.lineWidth = 16;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(0, -48);
+            ctx.lineTo(-legSwing, -6);
+            ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(-legSwing - 8, -10, 22, 10);
+
+            // Torso (Black athletic tee)
+            ctx.fillStyle = '#111827';
+            ctx.strokeStyle = '#374151';
+            ctx.lineWidth = 2;
+            roundRect(ctx, -20, -104, 40, 58, 10, true, true);
+
+            // Front leg
+            ctx.strokeStyle = '#18181b';
+            ctx.lineWidth = 16;
+            ctx.beginPath();
+            ctx.moveTo(2, -48);
+            ctx.lineTo(legSwing, -6);
+            ctx.stroke();
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(legSwing - 6, -10, 24, 10);
+
+            // Head & beard
+            ctx.fillStyle = '#7c4d2b';
+            ctx.beginPath();
+            ctx.arc(6, -122, 20, 0, Math.PI * 2);
+            ctx.fill();
+            // Short hair & beard
+            ctx.fillStyle = '#09090b';
+            ctx.beginPath();
+            ctx.arc(4, -128, 18, Math.PI, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(10, -112, 12, 0.2, Math.PI * 0.95);
+            ctx.fill();
+
+            // Intense yelling expression
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(14, -116, 10, 6);
+
+            // Extended arm holding glowing blue 'Cat in the Hat' book
+            ctx.strokeStyle = '#7c4d2b';
+            ctx.lineWidth = 12;
+            ctx.beginPath();
+            ctx.moveTo(10, -90);
+            ctx.lineTo(66, -98);
+            ctx.stroke();
+
+            // Book held aggressively forward
+            drawBook(80, -102, 40, 52, true);
+
+            // Other arm pointing aggressively
+            ctx.strokeStyle = '#6b4226';
+            ctx.lineWidth = 10;
+            ctx.beginPath();
+            ctx.moveTo(6, -86);
+            ctx.lineTo(54, -84);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawObstacles() {
+            obstacles.forEach(o => {
+                ctx.save();
+                ctx.translate(o.x, o.y);
+
+                if (o.type === 'cone') {
+                    // Traffic Cone
+                    ctx.fillStyle = '#ea580c';
+                    ctx.beginPath();
+                    ctx.moveTo(-22, 0);
+                    ctx.lineTo(-6, -54);
+                    ctx.lineTo(6, -54);
+                    ctx.lineTo(22, 0);
+                    ctx.closePath();
+                    ctx.fill();
+                    // White reflective stripes
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(-13, -24, 26, 8);
+                    ctx.fillRect(-9, -40, 18, 6);
+                    // Base
+                    ctx.fillStyle = '#9a3412';
+                    ctx.fillRect(-26, -6, 52, 8);
+                } else if (o.type === 'backpack') {
+                    // Street Backpack
+                    ctx.fillStyle = '#7c3aed';
+                    ctx.strokeStyle = '#ddd6fe';
+                    ctx.lineWidth = 2;
+                    roundRect(ctx, -24, -48, 48, 48, 12, true, true);
+                    ctx.fillStyle = '#5b21b6';
+                    roundRect(ctx, -18, -26, 36, 20, 6, true, false);
+                    // Zipper line
+                    ctx.fillStyle = '#facc15';
+                    ctx.fillRect(-14, -22, 28, 3);
+                } else if (o.type === 'cart') {
+                    // NYC Hot Dog Cart
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.fillRect(-44, -54, 88, 42);
+                    ctx.fillStyle = '#ef4444';
+                    ctx.fillRect(-46, -60, 92, 12);
+                    // Wheels
+                    ctx.fillStyle = '#0f172a';
+                    ctx.beginPath();
+                    ctx.arc(-28, -8, 11, 0, Math.PI * 2);
+                    ctx.arc(28, -8, 11, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Sign
+                    ctx.fillStyle = '#facc15';
+                    ctx.font = 'bold 14px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('HOT DOGS', 0, -28);
+                } else if (o.type === 'flying_book') {
+                    // Flying glowing Cat in the Hat book (DUCK under!)
+                    const bob = Math.sin(o.wave) * 6;
+                    ctx.translate(0, bob);
+                    ctx.rotate(Math.sin(o.wave) * 0.12);
+                    drawBook(0, -20, 56, 44, true);
+                    // Warning label above flying book
+                    ctx.fillStyle = '#fef08a';
+                    ctx.font = '900 13px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('DUCK!', 0, -52);
+                }
+
+                ctx.restore();
+            });
+        }
+
+        function drawPowerups() {
+            powerups.forEach(p => {
+                ctx.save();
+                ctx.translate(p.x, p.y + Math.sin(p.bob) * 8);
+                ctx.shadowColor = '#facc15';
+                ctx.shadowBlur = 18;
+                ctx.fillStyle = p.type === 'headphones' ? '#ec4899' : '#10b981';
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.shadowBlur = 0;
+                ctx.font = '26px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(p.type === 'headphones' ? '🎧' : '👟', 0, 2);
+                ctx.restore();
+            });
+        }
+
+        function drawBubbles() {
+            bubbles.forEach(b => {
+                const bx = b.who === 'myron' ? myron.x + 20 : rakai.x + 10;
+                const by = (b.who === 'myron' ? myron.y - 165 : rakai.y - 165) + b.offsetY;
+                const alpha = Math.min(1, b.timer / 20);
+
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.font = '900 22px "Bangers", sans-serif';
+                const tw = ctx.measureText(b.text).width;
+                const bw = tw + 26;
+                const bh = 38;
+
+                ctx.fillStyle = b.who === 'myron' ? '#fef08a' : '#ffffff';
+                ctx.strokeStyle = b.who === 'myron' ? '#b91c1c' : '#0284c7';
+                ctx.lineWidth = 3.5;
+                roundRect(ctx, bx - bw / 2, by - bh / 2, bw, bh, 12, true, true);
+
+                ctx.fillStyle = '#0f172a';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(b.text, bx, by + 2);
+                ctx.restore();
+            });
+        }
+
+        function drawParticles() {
+            particles.forEach(pt => {
+                ctx.save();
+                ctx.globalAlpha = pt.life / pt.maxLife;
+                ctx.fillStyle = pt.color;
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+        }
+
+        function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + w - r, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+            ctx.lineTo(x + w, y + h - r);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            ctx.lineTo(x + r, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+            ctx.lineTo(x, y + r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.closePath();
+            if (fill) ctx.fill();
+            if (stroke) ctx.stroke();
+        }
+
+        function gameLoop() {
+            update();
+            render();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Start animation loop on window load
+        window.onload = function () {
+            gameLoop();
+        };
+    </script>
+</body>
+</html>
